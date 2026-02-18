@@ -1,7 +1,6 @@
 package me.Moondust.moondustUtils;
 
 import me.Moondust.moondustUtils.listeners.PlayerJoinAndQuitListener;
-import org.bukkit.command.defaults.HelpCommand;
 import org.bukkit.plugin.java.JavaPlugin;
 
 public final class MoondustUtils extends JavaPlugin {

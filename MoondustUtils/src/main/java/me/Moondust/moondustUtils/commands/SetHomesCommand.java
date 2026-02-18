@@ -25,64 +25,72 @@ public class SetHomesCommand implements CommandExecutor, TabCompleter {
         this.plugin = plugin;
     }
 
-    /**
-    Checks if the sender is a Player then gets the PersistentDataContainer of the player and assigned it to a variable called data.
-    Then if the arguments length is equal to 1 it sets the homeName String as that argument.
-    Then it creates a new namespacedKey called key with the value of homeName.
-    Then it gets the location of the player and checks if the world is not null.
-    Then it serializes the player location into a string with a comma in between each value.
-    Then checks if there is a home already called the specified argument and if not it sets the value to the serialized Location
-    And if there isn't a provided argument it defaults the homeName String to home.
-    Then checks if there isn't a home called "home" then it sets a new home called "home" to where the player is standing.
+    /*
+     * Handle the /sethome command.
+     *
+     * If the sender is not a player, send an error message and stop processing.
+     * If the argument count isn't 0 or 1, send a usage error message and stop processing.
+     * If the player's world is null (unloaded), send an error message and stop processing.
+     *
+     * Initialize variables:
+     * - Get the player's PersistentDataContainer.
+     * - Declare the String variable homeName.
+     * - Assign "home" to homeName if no arguments are provided; otherwise, assign the first argument.
+     * - Create a NamespacedKey with the plugin's namespace and the homeName as the key.
+     * - Get the player's current location.
+     * - Serialize the location (world name, X, Y, Z) into a single string.
+     *
+     * Check if a home with the given name already exists:
+     * - If it does, send an error message and stop processing.
+     *
+     * Store the serialized location in the PersistentDataContainer using the NamespacedKey.
+     * Send a success message to the player.
+     * Play a sound effect to confirm setting the home.
      */
     @Override
     public boolean onCommand(@NotNull CommandSender sender, @NotNull Command command, @NotNull String label, @NotNull String[] args) {
-        if (sender instanceof Player p){
-            PersistentDataContainer data = p.getPersistentDataContainer();
 
-            if (args.length == 1){
-                String homeName = args[0];
-                NamespacedKey key = new NamespacedKey(plugin, homeName);
-                Location loc = p.getLocation();
-                if (loc.getWorld() == null){
-                    p.sendMessage(Tools.toColour("&cError => Cannot set a home in an unloaded world"));
-                }
-                String serializedLoc = loc.getWorld().getName() + "," + loc.getX() + "," + loc.getY() + "," + loc.getZ();
-                if (data.has(key)){
-                    p.sendMessage(Tools.toColour("&cError => You already have a home with name [" + homeName + "]"));
-                    p.playSound(p, Sound.BLOCK_NOTE_BLOCK_IRON_XYLOPHONE, 1.0f, 1.0f);
-                }else{
-                    data.set(key, PersistentDataType.STRING, serializedLoc);
-                    p.sendMessage(Tools.toColour("&bInfo => Home with name [" + homeName + "] successfully set"));
-                    p.playSound(p, Sound.BLOCK_NOTE_BLOCK_IRON_XYLOPHONE, 1.0f, 1.0f);
-                }
-            }else if (args.length == 0){
-                String homeName = "home";
-                NamespacedKey key = new NamespacedKey(plugin, homeName);
-                Location loc = p.getLocation();
-                if (loc.getWorld() == null){
-                    p.sendMessage(Tools.toColour("&cError => Cannot set a home in an unloaded world"));
-                }
-                String serializedLoc = loc.getWorld().getName() + "," + loc.getX() + "," + loc.getY() + "," + loc.getZ();
-                if (data.has(key)){
-                    p.sendMessage(Tools.toColour("&cError => You already have a home with name [home]"));
-                    p.playSound(p, Sound.BLOCK_NOTE_BLOCK_IRON_XYLOPHONE, 1.0f, 1.0f);
-                }else{
-                    data.set(key, PersistentDataType.STRING, serializedLoc);
-                    p.sendMessage(Tools.toColour("&bInfo => Home with name [home] successfully set"));
-                    p.playSound(p, Sound.BLOCK_NOTE_BLOCK_IRON_XYLOPHONE, 1.0f, 1.0f);
-                }
-            }else{
-                p.sendMessage(Tools.toColour("&cError => Correct usage is [/sethome <home name>]"));
-            }
-        }else{
-            sender.sendMessage("Error => This command must be executed by a player");
+        if (!(sender instanceof Player player)) {
+            sender.sendMessage("Error >> This command must be executed by a player");
+            return true;
         }
+
+        if (args.length != 1 && args.length != 0) {
+            player.sendMessage(Tools.toColour("&cError &l>> &cCorrect usage is [/sethome <home name>]"));
+            return true;
+        }
+
+        if (player.getLocation().getWorld() == null) {
+            player.sendMessage(Tools.toColour("&cError &l>> &cCannot set a home in an unloaded world"));
+            return true;
+        }
+
+        PersistentDataContainer playerPersistentDataContainer = player.getPersistentDataContainer();
+        String homeName;
+        if (args.length == 0) {
+            homeName = "home";
+        } else {
+            homeName = args[0];
+        }
+        NamespacedKey namespacedKey = new NamespacedKey(plugin, homeName);
+        Location playerLocation = player.getLocation();
+        String serializedLocation = playerLocation.getWorld().getName() + "," + playerLocation.getX() + "," + playerLocation.getY() + "," + playerLocation.getZ();
+
+        if (playerPersistentDataContainer.has(namespacedKey)) {
+            player.sendMessage(Tools.toColour("&cError &l>> &cYou already have a home with name [" + homeName + "]"));
+            return true;
+        }
+
+        playerPersistentDataContainer.set(namespacedKey, PersistentDataType.STRING, serializedLocation);
+        player.sendMessage(Tools.toColour("&aInfo &l>> &aHome with name [" + homeName + "] successfully set"));
+
+        player.playSound(player, Sound.BLOCK_NOTE_BLOCK_IRON_XYLOPHONE, 1.0f, 1.0f);
         return true;
     }
-    /**
-    Removes the player autofill for the arguments by returning an empty arraylist.
-    So then when the player does tab for the arguments it returns nothing so the player doesn't see that annoying list of players.
+
+    /*
+     * Removes the player autofill for the arguments by returning an empty arraylist.
+     * So then when the player does tab for the arguments it returns nothing so the player doesn't see that annoying list of players.
      */
     @Override
     public List<String> onTabComplete(@NotNull CommandSender sender, @NotNull Command command, @NotNull String label, @NotNull String[] args) {

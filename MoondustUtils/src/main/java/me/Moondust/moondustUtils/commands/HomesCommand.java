@@ -25,56 +25,83 @@ public class HomesCommand implements CommandExecutor, TabCompleter {
     }
 
     /*
-    If the person who send the command is a player then it gets the players persistent data container.
-    Next it checks if the argument length if equal to 1 and if so it sets that argument to the homeName variable.
-    Then if the player has a home with that name it teleports them there and if not it says there isn't a home with that name
+     * Handle the /home command
+     *
+     * If the sender is not a player, send an error message and stop processing.
+     * If the argument count isn't 0 or 1, send a usage error message and stop processing.
+     *
+     * Initialize variables:
+     * - Declare the String variable homeName.
+     * - Assign "home" to homeName if no arguments are provided; otherwise, assign the first argument.
+     * - Get the player's PersistentDataContainer.
+     * - Create a NamespacedKey with the plugin's namespace and the homeName as the key.
+     *
+     * If there isn't a home with the given name, send an error message and stop processing.
+     * If the serializedLocation is null, send an error message and stop processing.
+     *
+     * Create a new string[] as the serializedLocation spit by a comma.
+     * If the world from that string[] is null, send an error message and stop processing.
+     * Convert the string[] into a location and teleport the player there.
+     * Send a success message to the player.
+     * Play a sound effect to confirm teleporting to the home.
      */
     @Override
     public boolean onCommand(@NotNull CommandSender sender, @NotNull Command command, @NotNull String label, @NotNull String[] args) {
-        if (sender instanceof Player p){
-            PersistentDataContainer data = p.getPersistentDataContainer();
 
-            if (args.length == 1){
-                String homeName = args[0];
-                NamespacedKey key = new NamespacedKey(plugin, homeName);
-
-                if (data.has(key, PersistentDataType.STRING)){
-                    String serializedLoc = data.get(key, PersistentDataType.STRING);
-                    try {
-                        assert serializedLoc != null;
-                        String[] parts = serializedLoc.split(",");
-                        World world = Bukkit.getWorld(parts[0]);
-
-                        if (world == null){
-                            p.sendMessage(Tools.toColour("&cError => The world for this home is not loaded or has been deleted"));
-                            return true;
-                        }
-
-                        double x = Double.parseDouble(parts[1]);
-                        double y = Double.parseDouble(parts[2]);
-                        double z = Double.parseDouble(parts[3]);
-
-                        Location loc = new Location(world, x, y, z);
-                        p.teleport(loc);
-                        p.sendMessage(Tools.toColour("&bInfo => Teleported to home with name [" + homeName + "]"));
-                    } catch (Exception e){
-                        p.sendMessage(Tools.toColour("&cError => An error occurred while teleporting"));
-                        plugin.getLogger().severe("Error => Error teleporting player " + p.getName());
-                    }
-                }else{
-                    p.sendMessage(Tools.toColour("&cError => You do not have a home with name [" + homeName + "]"));
-                }
-
-                p.playSound(p, Sound.BLOCK_NOTE_BLOCK_IRON_XYLOPHONE, 1.0f, 1.0f);
-            }else{
-                p.sendMessage(Tools.toColour("&cError => Correct usage is [/home <home name>]"));
-            }
-        }else{
-            sender.sendMessage("Error => This command must be executed by a player");
+        if (!(sender instanceof Player player)) {
+            sender.sendMessage("Error >> This command must be executed by a player");
+            return true;
         }
+
+        if (args.length != 1 && args.length != 0) {
+            player.sendMessage(Tools.toColour("&cError &l>> &cCorrect usage is [/home <home name>]"));
+            return true;
+        }
+
+        String homeName;
+
+        if (args.length == 0) {
+            homeName = "home";
+        } else {
+            homeName = args[0];
+        }
+
+        PersistentDataContainer playerPersistentDataContainer = player.getPersistentDataContainer();
+        NamespacedKey namespacedKey = new NamespacedKey(plugin, homeName);
+
+        if (!(playerPersistentDataContainer.has(namespacedKey, PersistentDataType.STRING))) {
+            player.sendMessage(Tools.toColour("&cError &l>> &cYou do not have a home with name [" + homeName + "]"));
+            return true;
+        }
+        String serializedLocation = playerPersistentDataContainer.get(namespacedKey, PersistentDataType.STRING);
+        if (serializedLocation == null) {
+            player.sendMessage(Tools.toColour("&cError &l>> &cLocation null for home with name [" + homeName + "]"));
+            return true;
+        }
+
+        String[] location = serializedLocation.split(",");
+        World world = Bukkit.getWorld(location[0]);
+
+        if (world == null) {
+            player.sendMessage(Tools.toColour("&cError &l>> &cWorld is not loaded or has been deleted for home with name [" + homeName + "]"));
+            return true;
+        }
+
+        double x = Double.parseDouble(location[1]);
+        double y = Double.parseDouble(location[2]);
+        double z = Double.parseDouble(location[3]);
+
+        Location FullLocation = new Location(world, x, y, z);
+        player.teleport(FullLocation);
+        player.sendMessage(Tools.toColour("&aInfo &l>> &aTeleported to home with name [" + homeName + "] successfully"));
+        player.playSound(player, Sound.BLOCK_NOTE_BLOCK_IRON_XYLOPHONE, 1.0f, 1.0f);
         return true;
     }
 
+    /*
+     * Removes the player autofill for the arguments by returning an empty arraylist.
+     * So then when the player does tab for the arguments it returns nothing so the player doesn't see that annoying list of players.
+     */
     @Nullable
     @Override
     public List<String> onTabComplete(@NotNull CommandSender sender, @NotNull Command command, @NotNull String label, @NotNull String[] args) {
