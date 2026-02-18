@@ -1,0 +1,4 @@
+rootProject.name = 'Moondust'
+
+include(":MoondustUtils")
+include(":MoondustAPI")

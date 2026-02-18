@@ -1,0 +1,13 @@
+name: MoondustUtils
+version: ${version}
+main: me.Moondust.moondustUtils.MoondustUtils
+api-version: '1.21'
+authors: [Jasper]
+description: Custom plugin made by Jasper
+commands:
+  sethome:
+    description: Set your home
+  home:
+    description: Teleport to your home
+  bal:
+    description: Shows your balance

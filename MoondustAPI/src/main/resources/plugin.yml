@@ -1,0 +1,6 @@
+name: MoondustAPI
+version: ${version}
+main: me.Moondust.moondustAPI.MoondustAPI
+api-version: '1.21'
+authors: [Jasper]
+description: Custom plugin made by Jasper

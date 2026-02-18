@@ -1,0 +1,12 @@
+# MoonlitAPI config.
+# Intended for version b0.0.2 only
+
+# Join features
+# The join-message will only be sent to the player who joined,
+# but broadcast-join/quit-message will be sent to everyone.
+# You can also use [PLAYER_NAME] to get the player name.
+join-message: '&6&lWelcome to this wonderful server [PLAYER_NAME]'
+broadcast-join-message: '&a+ [PLAYER_NAME]'
+broadcast-quit-message: '&c- [PLAYER_NAME]'
+heal-on-join: true
+feed-on-join: true
