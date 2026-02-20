@@ -1,17 +1,13 @@
 package me.Moondust.moondustUtils.commands;
 
+import me.Moondust.moondustAPI.Homes;
 import me.Moondust.moondustAPI.Tools;
 import me.Moondust.moondustUtils.MoondustUtils;
-import org.bukkit.Location;
-import org.bukkit.NamespacedKey;
-import org.bukkit.Sound;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
 import org.bukkit.command.TabCompleter;
 import org.bukkit.entity.Player;
-import org.bukkit.persistence.PersistentDataContainer;
-import org.bukkit.persistence.PersistentDataType;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
@@ -60,31 +56,13 @@ public class SetHomesCommand implements CommandExecutor, TabCompleter {
             return true;
         }
 
-        if (player.getLocation().getWorld() == null) {
-            player.sendMessage(Tools.toColour("&cError &l>> &cCannot set a home in an unloaded world"));
-            return true;
-        }
-
-        PersistentDataContainer playerPersistentDataContainer = player.getPersistentDataContainer();
         String homeName;
         if (args.length == 0) {
             homeName = "home";
         } else {
             homeName = args[0];
         }
-        NamespacedKey namespacedKey = new NamespacedKey(plugin, "home_" + homeName);
-        Location playerLocation = player.getLocation();
-        String serializedLocation = playerLocation.getWorld().getName() + "," + playerLocation.getX() + "," + playerLocation.getY() + "," + playerLocation.getZ();
-
-        if (playerPersistentDataContainer.has(namespacedKey)) {
-            player.sendMessage(Tools.toColour("&cError &l>> &cYou already have a home with name [" + homeName + "]"));
-            return true;
-        }
-
-        playerPersistentDataContainer.set(namespacedKey, PersistentDataType.STRING, serializedLocation);
-        player.sendMessage(Tools.toColour("&aInfo &l>> &aHome with name [" + homeName + "] successfully set"));
-
-        player.playSound(player, Sound.BLOCK_NOTE_BLOCK_IRON_XYLOPHONE, 1.0f, 1.0f);
+        Homes.setHome(plugin, player, homeName);
         return true;
     }
 

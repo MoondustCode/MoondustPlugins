@@ -6,8 +6,10 @@ authors: [Jasper]
 description: Custom plugin made by Jasper
 commands:
   sethome:
-    description: Set your home
+    description: Set a home
   home:
-    description: Teleport to your home
+    description: Teleport to a home
   bal:
     description: Shows your balance
+  delhome:
+    description: Delete a home
