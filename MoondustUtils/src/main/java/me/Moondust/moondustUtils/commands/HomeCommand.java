@@ -17,11 +17,11 @@ import org.jetbrains.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 
-public class HomesCommand implements CommandExecutor, TabCompleter {
+public class HomeCommand implements CommandExecutor, TabCompleter {
 
     private final MoondustUtils plugin;
 
-    public HomesCommand(MoondustUtils plugin) {
+    public HomeCommand(MoondustUtils plugin) {
         this.plugin = plugin;
     }
 

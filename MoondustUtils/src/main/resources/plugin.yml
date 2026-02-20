@@ -13,3 +13,5 @@ commands:
     description: Shows your balance
   delhome:
     description: Delete a home
+  heal:
+    description: Heal a player
