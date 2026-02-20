@@ -67,7 +67,7 @@ public class HomesCommand implements CommandExecutor, TabCompleter {
         }
 
         PersistentDataContainer playerPersistentDataContainer = player.getPersistentDataContainer();
-        NamespacedKey namespacedKey = new NamespacedKey(plugin, homeName);
+        NamespacedKey namespacedKey = new NamespacedKey(plugin, "home_" + homeName);
 
         if (!(playerPersistentDataContainer.has(namespacedKey, PersistentDataType.STRING))) {
             player.sendMessage(Tools.toColour("&cError &l>> &cYou do not have a home with name [" + homeName + "]"));
@@ -105,6 +105,27 @@ public class HomesCommand implements CommandExecutor, TabCompleter {
     @Nullable
     @Override
     public List<String> onTabComplete(@NotNull CommandSender sender, @NotNull Command command, @NotNull String label, @NotNull String[] args) {
-        return new ArrayList<>();
+        List<String> homes = new ArrayList<>();
+        if (!(sender instanceof Player player)) {
+            return new ArrayList<>();
+        }
+        PersistentDataContainer playerPersistentDataContainer = player.getPersistentDataContainer();
+        for (NamespacedKey namespacedKey : playerPersistentDataContainer.getKeys()) {
+            if (!namespacedKey.getKey().startsWith("home_")) {
+                continue;
+            }
+
+            if (playerPersistentDataContainer.has(namespacedKey, PersistentDataType.STRING)) {
+                homes.add(namespacedKey.getKey());
+            }
+        }
+        for (int i = 0; i < homes.size(); i++) {
+            String homeNamesWithPrefix = homes.get(i);
+            if (homeNamesWithPrefix.startsWith("home_")) {
+                String strippedHomeNames = homeNamesWithPrefix.substring(5);
+                homes.set(i, strippedHomeNames);
+            }
+        }
+        return homes;
     }
 }

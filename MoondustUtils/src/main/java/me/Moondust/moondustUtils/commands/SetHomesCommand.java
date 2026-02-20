@@ -26,7 +26,7 @@ public class SetHomesCommand implements CommandExecutor, TabCompleter {
     }
 
     /*
-     * Handle the /sethome command.
+     * Handle the /sethome command.b
      *
      * If the sender is not a player, send an error message and stop processing.
      * If the argument count isn't 0 or 1, send a usage error message and stop processing.
@@ -72,7 +72,7 @@ public class SetHomesCommand implements CommandExecutor, TabCompleter {
         } else {
             homeName = args[0];
         }
-        NamespacedKey namespacedKey = new NamespacedKey(plugin, homeName);
+        NamespacedKey namespacedKey = new NamespacedKey(plugin, "home_" + homeName);
         Location playerLocation = player.getLocation();
         String serializedLocation = playerLocation.getWorld().getName() + "," + playerLocation.getX() + "," + playerLocation.getY() + "," + playerLocation.getZ();
 
