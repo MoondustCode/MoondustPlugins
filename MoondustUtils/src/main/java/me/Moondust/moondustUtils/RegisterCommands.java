@@ -22,5 +22,8 @@ public class RegisterCommands {
 
         plugin.getCommand("feed").setExecutor(new FeedCommand());
         plugin.getCommand("feed").setTabCompleter(new FeedCommand());
+
+        plugin.getCommand("gmc").setExecutor(new GmcCommand());
+        plugin.getCommand("gmc").setTabCompleter(new GmcCommand());
     }
 }
