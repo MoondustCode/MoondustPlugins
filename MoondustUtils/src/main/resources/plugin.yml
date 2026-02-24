@@ -15,3 +15,5 @@ commands:
     description: Delete a home
   heal:
     description: Heal a player
+  feed:
+    description: Feed a player

@@ -19,5 +19,8 @@ public class RegisterCommands {
 
         plugin.getCommand("heal").setExecutor(new HealCommand());
         plugin.getCommand("heal").setTabCompleter(new HealCommand());
+
+        plugin.getCommand("feed").setExecutor(new FeedCommand());
+        plugin.getCommand("feed").setTabCompleter(new FeedCommand());
     }
 }
