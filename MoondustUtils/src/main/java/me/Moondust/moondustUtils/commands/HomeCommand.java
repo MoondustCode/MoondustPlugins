@@ -1,5 +1,6 @@
 package me.Moondust.moondustUtils.commands;
 
+import me.Moondust.moondustAPI.Homes;
 import me.Moondust.moondustAPI.Tools;
 import me.Moondust.moondustUtils.MoondustUtils;
 import org.bukkit.*;
@@ -16,11 +17,11 @@ import org.jetbrains.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 
-public class HomesCommand implements CommandExecutor, TabCompleter {
+public class HomeCommand implements CommandExecutor, TabCompleter {
 
     private final MoondustUtils plugin;
 
-    public HomesCommand(MoondustUtils plugin) {
+    public HomeCommand(MoondustUtils plugin) {
         this.plugin = plugin;
     }
 
@@ -105,27 +106,9 @@ public class HomesCommand implements CommandExecutor, TabCompleter {
     @Nullable
     @Override
     public List<String> onTabComplete(@NotNull CommandSender sender, @NotNull Command command, @NotNull String label, @NotNull String[] args) {
-        List<String> homes = new ArrayList<>();
         if (!(sender instanceof Player player)) {
             return new ArrayList<>();
         }
-        PersistentDataContainer playerPersistentDataContainer = player.getPersistentDataContainer();
-        for (NamespacedKey namespacedKey : playerPersistentDataContainer.getKeys()) {
-            if (!namespacedKey.getKey().startsWith("home_")) {
-                continue;
-            }
-
-            if (playerPersistentDataContainer.has(namespacedKey, PersistentDataType.STRING)) {
-                homes.add(namespacedKey.getKey());
-            }
-        }
-        for (int i = 0; i < homes.size(); i++) {
-            String homeNamesWithPrefix = homes.get(i);
-            if (homeNamesWithPrefix.startsWith("home_")) {
-                String strippedHomeNames = homeNamesWithPrefix.substring(5);
-                homes.set(i, strippedHomeNames);
-            }
-        }
-        return homes;
+        return Homes.getHomes(player);
     }
 }
